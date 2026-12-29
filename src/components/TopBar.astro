@@ -1,0 +1,65 @@
+---
+import Home from '../../public/favicon.svg'
+
+const links = [
+    { label: 'Devices', href: '/devices' },
+    { label: 'Contribute', href: '/contribute' },
+    { label: 'FAQ', href: '/faq' },
+    { label: 'Reviews', href: '/reviews' },
+    { label: 'About', href: '/about' },
+]
+---
+
+<header class="topbar">
+    <a href="/" class="home-icon">
+        <Home />
+        <span class="home-title">Neoteric OS</span>
+    </a>
+
+    <nav>
+        <ul>
+            {links.map((link) => (<li><a href={link.href}><span>{link.label}</span></a></li>))}
+        </ul>
+    </nav>
+</header>
+
+<style>
+    .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        padding: 2rem 5rem;
+    }
+
+    .home-icon {
+        display: inline-flex;
+        align-items: center;
+        gap: 1.25em;
+
+        font-size: 1.6rem;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .home-icon svg {
+        width: 64px;
+        height: auto;
+        flex-shrink: 0;
+    }
+
+    .home-title {
+        color: white;
+    }
+
+    nav ul {
+        display: flex;
+        align-items: center;
+        gap: 1.5em;
+
+        margin: 0;
+        padding: 0;
+        list-style: none;        
+        font-size: 1.25rem;
+    }
+</style>
