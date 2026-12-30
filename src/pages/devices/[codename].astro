@@ -42,7 +42,7 @@ const boot = [
             {!maintained && <p class="alert">This device is no longer maintained.</p>}
             {d.is_unlockable === false && <p class="alert">The bootloader on this device can’t be officially unlocked.</p>}
         
-            {maintained && (<><h2>Downloads</h2><p><a href={`/download/${codename}`}>Get the builds here</a></p></>)}
+            {maintained && (<><h2>Downloads</h2><p><a href={`/downloads/${codename}`}>Get the builds here</a></p></>)}
         
             <h2>Guides</h2>
             <ul>{guides.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
