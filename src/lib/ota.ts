@@ -13,7 +13,6 @@ export type Release = {
 		md5: string
 	}
 	latest?: Changelog
-	older: Changelog[]
 }
 
 async function get(url: string) {
@@ -67,29 +66,19 @@ async function fromBranch(
 	}
 	if (!(Number(build.version) >= MIN_VERSION)) return null
 
-	const changelogs = await Promise.all(
-		mine.flatMap((path) => {
-			const m = path.match(/changelog_(\d{4})_(\d{2})_(\d{2})\.txt$/)
-			if (!m) return []
-			return raw(path).then((body) => ({
-				date: `${m[1]}${m[2]}${m[3]}`,
-				items: body
+	const [, y, m, d] = build.filename.match(/(\d{4})(\d{2})(\d{2})/) ?? []
+	const file = mine.find((p) => p.endsWith(`/changelog_${y}_${m}_${d}.txt`))
+	const latest = file
+		? {
+				date: `${y}${m}${d}`,
+				items: (await raw(file))
 					.split('\n')
 					.map((l) => l.replace(/^\s*[*-]\s*/, '').trim())
 					.filter(Boolean),
-			}))
-		}),
-	)
-	changelogs.sort((a, b) => b.date.localeCompare(a.date))
+			}
+		: undefined
 
-	// the build's date is in its filename, e.g. ...-20251030_143254.zip
-	const buildDay = build.filename.match(/\d{8}/)?.[0]
-	return {
-		version: build.version,
-		build,
-		latest: changelogs.find((c) => c.date === buildDay),
-		older: changelogs.filter((c) => c.date !== buildDay),
-	}
+	return { version: build.version, build, latest }
 }
 
 export async function getReleases(codename: string) {
