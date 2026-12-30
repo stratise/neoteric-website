@@ -1,0 +1,149 @@
+---
+import { Image } from 'astro:assets'
+const { d, codename, title } = Astro.props
+
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/images/devices/*.png', { eager: true })
+const picture = images[`/src/assets/images/devices/${d.image}`]?.default
+
+const list = (v: any): any[] => (v == null || v === 'None' ? [] : [v].flat())
+const join = (v: any) => list(v).join(' / ')
+const inches = (mm: number) => (mm / 25.4).toFixed(2)
+
+const cores: Record<string, string> = { '1': 'Single-core', '2': 'Dual-core', '4': 'Quad-core', '6': 'Hexa-core', '8': 'Octa-core' }
+const slots: Record<string, string> = { sim: 'SIM slot', hybrid: 'hybrid SIM slot', dedicated: 'dedicated slot' }
+
+const release = String(d.release ?? '').split('-')
+const months = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
+]
+const released = release.length === 1 ? release[0]
+  : `${months[Number(release[1]) - 1]} ${release[2] ? `${Number(release[2])}, ` : ''}${release[0]}`
+
+const s = d.screen
+const [w, h] = (s?.resolution ?? '').split('x').map(Number)
+const ppi = w && h && s?.size ? Math.round(Math.hypot(w, h) / s.size) : null
+const size = d.dimensions
+const previous = list(d.versions).filter((v) => !(v === d.current_branch && d.maintainers?.length))
+
+const specs: [string, any][] = [
+  ['Released', released],
+  ['Carrier', d.carrier],
+  ['SoC', join(d.soc)],
+  ['RAM', d.ram],
+  ['CPU', d.cpu && `${cores[d.cpu_cores] ?? `${d.cpu_cores}x`} ${d.cpu}, ${d.cpu_freq}`],
+  ['Architecture', d.architecture?.cpu ? `CPU: ${d.architecture.cpu}, Android: ${d.architecture.userspace}` : d.architecture],
+  ['GPU', join(d.gpu)],
+  ['Network', list(d.network)],
+  ['Storage', d.storage],
+  ['SD card', d.sdcard && `Up to ${d.sdcard.size_max}${d.sdcard.slot ? `, ${slots[d.sdcard.slot]}` : ''}`],
+  ['Screen', s?.size && `${s.size} in (${(s.size * 25.4).toFixed(1)} mm), ${s.resolution}${ppi ? ` (${ppi} PPI)` : ''}, ${s.technology}${s.refresh_rate ? ` (max. ${s.refresh_rate} Hz)` : ''}`],
+  ['Bluetooth', d.bluetooth && `${d.bluetooth.spec}${d.bluetooth.profiles ? ` with ${d.bluetooth.profiles.join(', ')}` : ''}`],
+  ['Wi-Fi', d.wifi],
+  ['Peripherals', list(d.peripherals)],
+  ['Cameras', list(d.cameras).map((c) => `${c.info}, ${c.flash && c.flash !== 'None' ? c.flash : 'No'} flash`)],
+  ['Dimensions', size?.height && [
+    `${size.height} mm (${inches(size.height)} in) (h)`,
+    `${size.width} mm (${inches(size.width)} in) (w)`,
+    `${size.depth} mm (${inches(size.depth)} in) (d)`]],
+  ['Battery', d.battery && `${d.battery.removable ? 'Removable' : 'Non-removable'} ${d.battery.tech ?? ''} ${d.battery.capacity} mAh`],
+]
+
+const rom: [string, any][] = [
+  ['Maintainers', list(d.maintainers)],
+  ['Current version', d.maintainers?.length ? d.current_branch : null],
+  ['Kernel version', d.kernel?.version],
+  ['Supported models', list(d.models)],
+  ['Previously supported versions', previous],
+]
+
+const groups = [['Specifications', specs], ['ROM info', rom]] as const
+const shown = (v: any) => (Array.isArray(v) ? v.length > 0 : Boolean(v))
+---
+
+<div class="specs">
+    {picture && <Image src={picture} alt={title} width={300} />}
+    <p><strong>{title} ({codename})</strong></p>
+    
+    <table>
+      {groups.map(([heading, rows]) => (
+        <tbody>
+          <tr><th colspan="2">{heading}</th></tr>
+          {rows.filter(([, v]) => shown(v)).map(([label, v]) => (
+            <tr>
+              <th scope="row">{label}</th>
+              <td>{Array.isArray(v) ? <ul>{v.map((item) => <li>{item}</li>)}</ul> : v}</td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+    
+    {d.kernel?.repo && <p><a href={`https://github.com/LineageOS/${d.kernel.repo}`}>Kernel source</a></p>}
+</div>
+
+<style>
+    .specs {
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        padding: 1.25rem;
+        font-size: 0.9rem;
+    }
+
+    .specs :global(img) {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 400px;
+        margin: 0 auto;
+    }
+
+    .specs > p {
+        text-align: center;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        border-top: 1px solid var(--rule);
+        padding: 0.6rem 0.4rem;
+        text-align: left;
+        vertical-align: top;
+    }
+
+    th[scope="row"] {
+        width: 35%;
+        color: var(--gray);
+        font-weight: 600;
+    }
+
+    th[colspan] {
+        font-family: var(--font-mono);
+        font-size: 1rem;
+        padding-top: 1.5rem;
+    }
+
+    ul {
+        margin: 0;
+        padding-left: 1rem;
+    }
+
+    a {
+        color: var(--accent);
+    }
+</style>

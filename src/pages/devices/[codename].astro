@@ -1,2 +1,150 @@
 ---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+
+import { getCollection } from 'astro:content'
+import DeviceSpecs from '../../components/DeviceSpecs.astro'
+
+export async function getStaticPaths() {
+  const devices = await getCollection('devices')
+  return devices.map((device) => ({ params: { codename: device.id }, props: { device } }))
+}
+
+const { device } = Astro.props
+const d: any = device.data
+const codename = device.id
+const title = d.name.includes(d.vendor) ? d.name : `${d.vendor} ${d.name}`
+const maintained = d.maintainers?.length > 0
+const base = `/devices/${codename}`
+
+const guides = [
+  ['Installation', `${base}/install`],
+  ['Build for yourself', `${base}/build`],
+  d.firmware_update && ['Update to a newer vendor firmware version', `${base}/fw-update`],
+  ['Update to a newer build of the same version', `${base}/update`],
+  d.versions?.length > 1 && ['Upgrade to a higher version', `${base}/upgrade`],
+].filter(Boolean) as string[][]
+
+const boot = [
+  ['Recovery', d.recovery_boot],
+  ['Bootloader/Fastboot/Download', d.download_boot],
+  ['Burn Mode', d.burn_boot],
+].filter(([, text]) => text)
 ---
+
+<BaseLayout title="Info about {codename} | Neoteric" description="Devices info...">
+    <div class="device">
+        <a href="/devices">← Devices</a>
+        <h1>{title}</h1>
+        <h3>codename: {codename}</h3>
+        
+        <div class="columns">
+          <article>
+            {!maintained && <p class="alert">This device is no longer maintained.</p>}
+            {d.is_unlockable === false && <p class="alert">The bootloader on this device can’t be officially unlocked.</p>}
+        
+            {maintained && (<><h2>Downloads</h2><p><a href={`/download/${codename}`}>Get the builds here</a></p></>)}
+        
+            <h2>Guides</h2>
+            <ul>{guides.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+        
+            {boot.length > 0 && (
+              <>
+                <h2>Special boot modes</h2>
+                <ul>{boot.map(([label, text]) => <li><strong>{label}</strong>: <span set:html={text} /></li>)}</ul>
+              </>
+            )}
+        
+            {d.quirks?.length > 0 && (
+              <>
+                <h2>Known quirks</h2>
+                <ul>{d.quirks.map((q: string) => <li><a href={`/quirks/${q}`}>{q}</a></li>)}</ul>
+              </>
+            )}
+        
+            <h2>Find help online</h2>
+            <p>Visit our <a href="/community">community page</a>.</p>
+        
+            {maintained && (<><h2>Report a bug</h2><p>Follow the <a href="/bugreport">bug report instructions</a>.</p></>)}
+          </article>
+        
+          <aside><DeviceSpecs d={d} codename={codename} title={title} /></aside>
+        </div>
+    </div>
+</BaseLayout>
+
+<style>
+    .device {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 4rem;
+        line-height: 1.6;
+    }
+
+    .device > a {
+        color: var(--gray);
+        text-decoration: none;
+    }
+
+    h1 {
+        font-size: var(--size-4xl);
+        line-height: 1.1;
+        margin: 1rem 0 0.25rem;
+    }
+
+    h3 {
+        margin: 0 0 2rem;
+        color: var(--gray);
+        font-family: var(--font-mono);
+        font-weight: normal;
+    }
+
+    .columns {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+        gap: 3rem;
+        align-items: start;
+    }
+
+    h2 {
+        margin: 2rem 0 0.75rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    article > h2:first-child {
+        margin-top: 0;
+    }
+
+    ul {
+        padding-left: 1.25rem;
+    }
+
+    li {
+        margin-bottom: 0.4rem;
+    }
+
+    article a {
+        color: var(--accent);
+        text-underline-offset: 0.2em;
+    }
+
+    .alert {
+        border-left: 4px solid var(--accent);
+        padding: 0.75rem 1rem;
+        margin: 0 0 1.5rem;
+    }
+
+    article :global(kbd) {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        padding: 0.1em 0.4em;
+    }
+
+    @media (max-width: 960px) {
+        .columns {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

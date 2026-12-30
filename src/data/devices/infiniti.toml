@@ -1,0 +1,37 @@
+name = "15"
+vendor = "OnePlus"
+image = "infiniti.png"
+release = "2026-03"
+soc = "Qualcomm SM8850 Snapdragon 8 Elite Gen 5"
+ram = "12/16 GB LPDDR5X"
+cpu = "Oryon"
+cpu_cores = "8"
+cpu_freq = "2 x 4.6 GHz + 6 x 3.62 GHz"
+architecture = "arm64"
+gpu = "Qualcomm Adreno 840"
+network = ["2G GSM", "3G UMTS", "4G LTE", "5G NR"]
+storage = "256/512/1 TB UFS4.1"
+screen = { size = 6.32, resolution = "1216x2640", refresh_rate = 165, technology = "AMOLED" }
+bluetooth = { spec = "6.0", profiles = ["A2DP + aptX HD"] }
+wifi = "802.11 a/b/g/n/ac/ax/be"
+peripherals = ["A-GPS", "Accelerometer", "Color spectrum sensor", "Compass", "Dual SIM", "Dual-frequency GNSS", "Fingerprint reader", "BeiDou", "Galileo", "GLONASS", "GPS", "NavIC", "SBAS", "QZSS", "Google Assist Button", "Gyroscope", "IR blaster", "Light sensor", "NFC", "Pedometer", "Proximity sensor", "Qi wireless charging", "Qi reverse wireless charging", "Stereo speakers", "USB OTG"]
+dimensions = { height = 150.6, width = 71.8, depth = 8.4 }
+battery = { capacity = 7500, removable = false, tech = "Si/C Li-Ion" }
+maintainers = ["LuK1337"]
+current_branch = "24.0"
+versions = ["24.0"]
+kernel = { version = "6.12" }
+models = ["PLZ110"]
+firmware_update = "firmware_update_oplus_sm8850"
+download_boot = "With the device powered off, hold <kbd>Volume Up</kbd> + <kbd>Volume Down</kbd> + <kbd>Power</kbd>."
+
+[[cameras]]
+info = "50 MP (wide)"
+flash = "Dual LED (dual tone)"
+
+[[cameras]]
+info = "50 MP (telephoto)"
+flash = "Dual LED (dual tone)"
+
+[[cameras]]
+info = "16 MP"
