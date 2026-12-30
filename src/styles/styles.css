@@ -1,45 +1,45 @@
 @import 'tailwindcss';
 
 :root {
-    color-scheme: dark;
+	color-scheme: dark;
 
-    /* Most likely has to be changed to match neoteric's color scheme */
-    --accent: oklch(0.8966 0.046 260.67);
-    --accent-hover: oklch(0.8966 0.046 260.67);
+	/* Most likely has to be changed to match neoteric's color scheme */
+	--accent: oklch(0.8966 0.046 260.67);
+	--accent-hover: oklch(0.8966 0.046 260.67);
 
-    /* Remove */
-    --gray: #9a9aa5;
+	/* Remove */
+	--gray: #9a9aa5;
 }
 
 @theme {
-    --color-accent: var(--accent);
-    --color-accent-hover: var(--accent-hover);
+	--color-accent: var(--accent);
+	--color-accent-hover: var(--accent-hover);
 }
 
 @theme inline {
-    --font-display: var(--font-bricksans);
+	--font-display: var(--font-bricksans);
 }
 
 html,
 body {
-    min-height: 100%;
+	min-height: 100%;
 }
 
 body {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
 }
 
 main {
-    flex: 1;
+	flex: 1;
 }
 
 a {
-    color: var(--accent);
+	color: var(--accent);
 }
 
 a:hover,
 a:focus-visible {
-    color: var(--accent-hover);
+	color: var(--accent-hover);
 }

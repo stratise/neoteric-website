@@ -5,8 +5,11 @@ import { getCollection } from 'astro:content'
 import { getReleases } from '../../lib/ota'
 
 export async function getStaticPaths() {
-  const devices = await getCollection('devices')
-  return devices.map((d) => ({ params: { codename: d.id }, props: { device: d } }))
+	const devices = await getCollection('devices')
+	return devices.map((d) => ({
+		params: { codename: d.id },
+		props: { device: d },
+	}))
 }
 
 const { device } = Astro.props
@@ -14,59 +17,83 @@ const name = `${device.data.vendor} ${device.data.name}`
 const releases = await getReleases(device.id)
 
 const size = (bytes: string) => `${(Number(bytes) / 1e9).toFixed(2)} GB`
-const date = (unix: string) => new Date(Number(unix) * 1000).toLocaleDateString('en-GB', { timeZone: 'UTC' })
+const date = (unix: string) =>
+	new Date(Number(unix) * 1000).toLocaleDateString('en-GB', {
+		timeZone: 'UTC',
+	})
 const day = (d: string) => `${d.slice(6)}/${d.slice(4, 6)}/${d.slice(0, 4)}`
 ---
 
 <BaseLayout title={`Download ${name}`} description={`Builds for ${name}`}>
-  <div class="mx-auto max-w-2xl px-4 py-8">
-    <h1 class="mb-6 text-3xl font-bold">Download builds for {device.id}</h1>
+	<div class="mx-auto max-w-2xl px-4 py-8">
+		<h1 class="mb-6 text-3xl font-bold">Download builds for {device.id}</h1>
 
-    {releases.length === 0 && <p>No builds available for this device yet.</p>}
+		{releases.length === 0 && (
+			<p>No builds available for this device yet.</p>
+		)}
 
-    {releases.map(({ version, build, latest, older }) => (
-      <section class="mb-10">
-        <h2 class="mb-3 text-2xl font-semibold">Version {version}</h2>
-        <h3 class="mb-2 px-4 font-semibold">Latest</h3>
+		{releases.map(({ version, build, latest, older }) => (
+			<section class="mb-10">
+				<h2 class="mb-3 text-2xl font-semibold">Version {version}</h2>
+				<h3 class="mb-2 px-4 font-semibold">Latest</h3>
 
-        <div class="rounded-3xl bg-white/5 p-5">
-          <p class="m-0 break-all font-semibold">{build.filename}</p>
-          <p class="text-sm">Filesize: {size(build.filesize)}</p>
-          <a href={build.url} target="_blank" rel="noopener noreferrer" class="inline-block rounded-full bg-white px-5 py-2 font-semibold text-black">Download</a>
+				<div class="rounded-3xl bg-white/5 p-5">
+					<p class="m-0 break-all font-semibold">{build.filename}</p>
+					<p class="text-sm">Filesize: {size(build.filesize)}</p>
+					<a
+						href={build.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-block rounded-full bg-white px-5 py-2 font-semibold text-black"
+					>
+						Download
+					</a>
 
-          <h4 class="mt-5 mb-1 font-semibold">Additional Info</h4>
-          <p class="m-0 text-sm">Version: {build.version}</p>
-          <p class="m-0 text-sm">Date: {date(build.date)}</p>
-          <p class="m-0 break-all text-sm">MD5: <code>{build.md5}</code></p>
+					<h4 class="mt-5 mb-1 font-semibold">Additional Info</h4>
+					<p class="m-0 text-sm">Version: {build.version}</p>
+					<p class="m-0 text-sm">Date: {date(build.date)}</p>
+					<p class="m-0 break-all text-sm">
+						MD5: <code>{build.md5}</code>
+					</p>
 
-          {latest && (
-            <>
-              <h4 class="mt-5 mb-1 font-semibold">Changelog</h4>
-              <ul class="list-disc pl-5 text-sm">{latest.items.map((i) => <li>{i}</li>)}</ul>
-            </>
-          )}
-        </div>
+					{latest && (
+						<>
+							<h4 class="mt-5 mb-1 font-semibold">Changelog</h4>
+							<ul class="list-disc pl-5 text-sm">
+								{latest.items.map((i) => (
+									<li>{i}</li>
+								))}
+							</ul>
+						</>
+					)}
+				</div>
 
-        {older.length > 0 && (
-          <>
-            <h3 class="mt-6 mb-2 px-4 font-semibold">Earlier changelogs</h3>
-            <div class="flex flex-col gap-0.5 overflow-hidden rounded-3xl">
-              {older.slice(0, 5).map((c) => <Changelogs {...c} />)}
-            </div>
-        
-            {older.length > 5 && (
-              <details class="mt-4">
-                <summary class="cursor-pointer rounded-3xl bg-white/5 px-4 py-3 text-sm font-semibold hover:bg-white/10">
-                  Show {older.length - 5} more
-                </summary>
-                <div class="mt-2 flex flex-col gap-0.5 overflow-hidden rounded-3xl">
-                  {older.slice(5).map((c) => <Changelogs {...c} />)}
-                </div>
-              </details>
-            )}
-          </>
-        )}
-      </section>
-    ))}
-  </div>
+				{older.length > 0 && (
+					<>
+						<h3 class="mt-6 mb-2 px-4 font-semibold">
+							Earlier changelogs
+						</h3>
+						<div class="flex flex-col gap-0.5 overflow-hidden rounded-3xl">
+							{older.slice(0, 5).map((c) => (
+								<Changelogs {...c} />
+							))}
+						</div>
+
+						{older.length > 5 && (
+							<details class="mt-4">
+								<summary class="cursor-pointer rounded-3xl bg-white/5 px-4 py-3 text-sm font-semibold hover:bg-white/10">
+									Show {older.length - 5} more
+								</summary>
+								<div class="mt-2 flex flex-col gap-0.5 overflow-hidden rounded-3xl">
+									{older.slice(5).map((c) => (
+										<Changelogs {...c} />
+									))}
+								</div>
+							</details>
+						)}
+					</>
+				)}
+			</section>
+		))}
+	</div>
 </BaseLayout>
