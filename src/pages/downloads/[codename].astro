@@ -3,6 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro'
 import { getCollection } from 'astro:content'
 import { getReleases } from '../../lib/ota'
 
+import { Image } from 'astro:assets'
+import banner from '../../assets/images/banner.jpeg'
+
 export async function getStaticPaths() {
 	const devices = await getCollection('devices')
 	return devices.map((d) => ({
@@ -29,7 +32,7 @@ const date = (unix: string) =>
 	title={`Builds for ${device.id} | Neoteric`}
 	description={`Builds for ${device.id}`}
 >
-	<div class="mx-auto max-w-2xl px-4 py-8">
+	<div class="mx-auto max-w-xl px-4 py-8">
 		<h1 class="mb-6 text-3xl font-bold">Get builds for {name}</h1>
 
 		{releases.length === 0 && (
@@ -38,55 +41,67 @@ const date = (unix: string) =>
 
 		{releases.map(({ version, build, latest }) => (
 			<section class="mb-10">
-				<h2 class="mb-3 px-4 text-2xl font-semibold">
-					Latest
-				</h2>
+				<h2 class="mb-3 px-4 text-2xl font-semibold">Latest</h2>
 
-				<div class="rounded-3xl bg-white/5 p-5">
-					<p class="m-0 break-all font-semibold">{build.filename}</p>
+				<div class="grid overflow-hidden rounded-3xl bg-white/5">
+					<Image
+						src={banner}
+						alt="Neoteric OS"
+						width={1344}
+						class="h-auto w-full"
+					/>
+					<div class="p-5">
+						<p class="m-0 break-all font-semibold">
+							{build.filename}
+						</p>
 
-					<div class="mt-4 mb-4 flex items-center gap-3">
-						<a
-							href={build.url}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="rounded-full bg-white px-5 py-2 font-semibold text-black!"
-						>
-							Download
-						</a>
-						<span class="text-sm">{size(build.filesize)}</span>
-					</div>
-
-					<p class="m-0 text-base">Build Date: {date(build.date)}</p>
-
-					<div class="mt-2 flex items-center gap-2 text-base">
-						<span>MD5:</span>
-						<div class="relative min-w-0">
-							<button
-								type="button"
-								data-copy={build.md5}
-								title="Click to copy"
-								class="cursor-pointer break-all rounded-lg border border-white/15 bg-white/5 px-2.5 py-0.75 text-left font-mono hover:bg-white/10"
+						<div class="mt-4 mb-4 flex items-center gap-3">
+							<a
+								href={build.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="rounded-full bg-white px-5 py-2 font-semibold text-black!"
 							>
-								{build.md5}
-							</button>
-							<span
-								aria-live="polite"
-								class="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-white px-2 py-1 text-xs text-black empty:hidden"
-							></span>
+								Download
+							</a>
+							<span class="text-sm">{size(build.filesize)}</span>
 						</div>
-					</div>
 
-					{latest && (
-						<>
-							<h4 class="mt-5 mb-1 font-semibold">Changelogs</h4>
-							<ul class="list-disc pl-5 text-sm">
-								{latest.items.map((i) => (
-									<li>{i}</li>
-								))}
-							</ul>
-						</>
-					)}
+						<p class="m-0 text-base">
+							Build Date: {date(build.date)}
+						</p>
+
+						<div class="mt-2 flex items-center gap-2 text-base">
+							<span>MD5:</span>
+							<div class="relative min-w-0">
+								<button
+									type="button"
+									data-copy={build.md5}
+									title="Click to copy"
+									class="cursor-pointer break-all rounded-lg border border-white/15 bg-white/5 px-2.5 py-0.75 text-left font-mono hover:bg-white/10"
+								>
+									{build.md5}
+								</button>
+								<span
+									aria-live="polite"
+									class="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-white px-2 py-1 text-xs text-black empty:hidden"
+								></span>
+							</div>
+						</div>
+
+						{latest && (
+							<>
+								<h4 class="mt-5 mb-1 font-semibold">
+									Changelogs
+								</h4>
+								<ul class="list-disc pl-5 text-sm">
+									{latest.items.map((i) => (
+										<li>{i}</li>
+									))}
+								</ul>
+							</>
+						)}
+					</div>
 				</div>
 			</section>
 		))}
