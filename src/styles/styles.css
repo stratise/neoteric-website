@@ -13,6 +13,10 @@
     --color-accent-hover: var(--accent-hover);
 }
 
+@theme inline {
+    --font-display: var(--font-bricksans);
+}
+
 html,
 body {
     min-height: 100%;

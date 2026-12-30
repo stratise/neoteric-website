@@ -1,4 +1,5 @@
 ---
+import { Font } from 'astro:assets'
 import Home from '../../public/favicon.svg'
 
 const links = [
@@ -10,10 +11,12 @@ const links = [
 ]
 ---
 
+<Font cssVariable="--font-bricksans" />
+
 <header class="topbar">
     <a href="/" class="home-icon">
         <Home />
-        <span class="home-title">Neoteric OS</span>
+        <span class="home-title font-display">Neoteric OS</span>
     </a>
 
     <nav>
