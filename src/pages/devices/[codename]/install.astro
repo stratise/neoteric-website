@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro'
+import { getCollection } from 'astro:content'
+
+export async function getStaticPaths() {
+	const devices = await getCollection('devices')
+	return devices.map((device) => ({
+		params: { codename: device.id },
+		props: { device },
+	}))
+}
+
+const { device } = Astro.props
+const title = `${device.data.vendor} ${device.data.name}`
+---
+
+<BaseLayout
+	title={`Install on ${title}`}
+	description={`Installation instructions for ${title}`}
+>
+	<div class="w-full px-4 py-4 lg:px-10">
+		<a href={`/devices/${device.id}`} class="text-sm underline">
+			Back to {title}
+		</a>
+		<h1 class="my-3 text-3xl font-bold">Install on {title}</h1>
+		<p>Instructions are coming soon.</p>
+	</div>
+</BaseLayout>

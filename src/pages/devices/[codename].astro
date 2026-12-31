@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
-
+import { Image } from 'astro:assets'
 import { getCollection } from 'astro:content'
-import DeviceSpecs from '../../components/DeviceSpecs.astro'
+
+import banner from '../../assets/images/banner.jpeg'
 
 export async function getStaticPaths() {
 	const devices = await getCollection('devices')
@@ -14,170 +15,161 @@ export async function getStaticPaths() {
 
 const { device } = Astro.props
 const d: any = device.data
-const codename = device.id
-const title = d.name.includes(d.vendor) ? d.name : `${d.vendor} ${d.name}`
-const maintained = d.maintainers?.length > 0
-const base = `/devices/${codename}`
+const title = `${d.vendor} ${d.name}`
 
-const guides = [
-	['Installation', `${base}/install`],
-	['Build for yourself', `${base}/build`],
-].filter(Boolean) as string[][]
+const images = import.meta.glob<{ default: ImageMetadata }>(
+	'/devices/*/*.png',
+	{ eager: true },
+)
+const picture = images[`/devices/${device.id}/${device.id}.png`]?.default
+
+const join = (v: any, sep = ', ') =>
+	v == null || v === 'None' ? '' : [v].flat().join(sep)
+const rows = (list: [string, any][]) => list.filter(([, v]) => v)
+
+const facts = rows([
+	['Codename', device.id],
+	['Released', d.release],
+	['Models', join(d.models)],
+	['Version', d.current_branch],
+	['Kernel', d.kernel?.version],
+	['Maintainers', join(d.maintainers)],
+])
+
+const s = d.screen
+const sections = [
+	{
+		id: 'display',
+		title: 'Design & Display',
+		rows: rows([
+			[
+				'Screen',
+				s &&
+					`${s.size}-inch ${s.technology}, ${s.resolution}${s.refresh_rate ? `, ${s.refresh_rate} Hz` : ''}`,
+			],
+			[
+				'Dimensions',
+				d.dimensions?.height &&
+					`${d.dimensions.height} × ${d.dimensions.width} × ${d.dimensions.depth} mm`,
+			],
+		]),
+	},
+	{
+		id: 'hardware',
+		title: 'Hardware & Performance',
+		rows: rows([
+			['Processor', join(d.soc, ' / ')],
+			['CPU', d.cpu && `${d.cpu} (${d.cpu_freq})`],
+			['GPU', join(d.gpu, ' / ')],
+			['Memory', d.ram],
+			['Storage', d.storage],
+			['Network', join(d.network)],
+			['Wi-Fi', d.wifi],
+			['Bluetooth', d.bluetooth?.spec],
+			['Peripherals', join(d.peripherals)],
+		]),
+	},
+	{
+		id: 'cameras',
+		title: 'Cameras',
+		rows: rows(
+			(d.cameras ?? []).map((c: any, i: number) => [
+				`Camera ${i + 1}`,
+				c.info,
+			]),
+		),
+	},
+	{
+		id: 'battery',
+		title: 'Battery',
+		rows: rows([
+			['Capacity', d.battery && `${d.battery.capacity} mAh`],
+			['Type', d.battery?.tech],
+		]),
+	},
+].filter((section) => section.rows.length)
 ---
 
 <BaseLayout
-	title={`Info about ${codename} | Neoteric`}
-	description={`Devices info ${codename}`}
+	title={`${title} | Neoteric`}
+	description={`Neoteric OS for ${title}`}
 >
-	<div class="device">
-		<a href="/devices">← Devices</a>
-		<h1>{title}</h1>
-		<h3>codename: {codename}</h3>
-
-		<div class="columns">
-			<article>
-				{!maintained && (
-					<p class="alert">This device is no longer maintained.</p>
-				)}
-				{d.is_unlockable === false && (
-					<p class="alert">
-						The bootloader on this device can’t be officially
-						unlocked.
-					</p>
-				)}
-
-				{maintained && (
-					<>
-						<h2>Downloads</h2>
-						<p>
-							<a href={`/downloads/${codename}`}>
-								Get the builds here
-							</a>
-						</p>
-					</>
-				)}
-
-				<h2>Guides</h2>
-				<ul>
-					{guides.map(([label, href]) => (
-						<li>
-							<a href={href}>{label}</a>
-						</li>
-					))}
-				</ul>
-
-
-
-				
-				{d.quirks?.length > 0 && (
-					<>
-						<h2>Known quirks</h2>
-						<ul>
-							{d.quirks.map((q: string) => (
-								<li>
-									<a href={`/quirks/${q}`}>{q}</a>
-								</li>
-							))}
-						</ul>
-					</>
-				)}
-
-				<h2>Find help online</h2>
-				<p>
-					Visit our <a href="/community">community page</a>.
+	<div class="w-full px-4 py-4 lg:px-10 leading-relaxed">
+		<a
+			href="/devices"
+			class="inline-flex items-center gap-1 text-sm opacity-70 hover:opacity-100"
+		>
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 24 24"
+				class="h-4 w-4"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			>
+				<path d="m15 18-6-6 6-6" />
+			</svg>
+			Devices
+		</a>
+		<h1 class="mt-4 mb-8 text-5xl font-semibold">{title}</h1>
+		<div class="grid items-start gap-3 bg-white/5 p-3 lg:grid-cols-[minmax(0,1fr)_17rem] rounded-t-3xl rounded-b-3xl">
+			<aside class="bg-white/5 p-3 lg:col-start-2 lg:row-start-1 rounded-t-3xl rounded-b-3xl">
+				<p class="mb-3 border-b border-white/60 pb-2 text-center font-bold">
+					{title}
 				</p>
-
-				{maintained && (
-					<>
-						<h2>Report a bug</h2>
-						<p>
-							Follow the{' '}
-							<a href="/bugreport">bug report instructions</a>.
-						</p>
-					</>
+				{picture && (
+					<Image
+						src={picture}
+						alt={title}
+						width={640}
+						class="mx-auto mb-4 h-auto max-h-72 w-auto max-w-full"
+					/>
 				)}
-			</article>
-
-			<aside>
-				<DeviceSpecs d={d} codename={codename} title={title} />
+				<dl class="m-0 text-sm">
+					{facts.map(([label, value]) => (
+						<div class="grid grid-cols-2 gap-3 border-t border-white/40 py-2">
+							<dt class="font-bold">{label}</dt>
+							<dd class="m-0 wrap-break-word">{value}</dd>
+						</div>
+					))}
+				</dl>
+				<a
+					href={`/downloads/${device.id}`}
+					class="mt-2 block border border-white bg-white py-2 text-center font-semibold text-black! rounded-t-3xl rounded-b-3xl"
+				>
+					Download
+				</a>
 			</aside>
+
+			<article class="min-w-0 text-sm lg:col-start-1 lg:row-start-1">
+				{sections.map((section) => (
+					<section class="mt-4 ml-2 first:mt-2">
+						<h2 class="mb-4 text-2xl font-semibold">
+							{section.title}
+						</h2>
+						{section.rows.map(([label, value]) => (
+							<p class="mb-2 mr-25 text-base">
+								<strong class="font-semibold">{label}:</strong>{' '}
+								{value}
+							</p>
+						))}
+					</section>
+				))}
+
+				<section class="mt-4 ml-2">
+					<h2 class="mb-1 text-xl font-bold">Installation</h2>
+					<p class="mb-2">
+						<a
+							href={`/devices/${device.id}/install`}
+							class="underline"
+						>
+							Installation instructions
+						</a>
+					</p>
+				</section>
+			</article>
 		</div>
 	</div>
 </BaseLayout>
-
-<style>
-	.device {
-		max-width: 72rem;
-		margin: 0 auto;
-		padding: 2rem 1.5rem 4rem;
-		line-height: 1.6;
-	}
-
-	.device > a {
-		color: var(--gray);
-		text-decoration: none;
-	}
-
-	h1 {
-		font-size: var(--size-4xl);
-		line-height: 1.1;
-		margin: 1rem 0 0.25rem;
-	}
-
-	h3 {
-		margin: 0 0 2rem;
-		color: var(--gray);
-		font-family: var(--font-mono);
-		font-weight: normal;
-	}
-
-	.columns {
-		display: grid;
-		grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
-		gap: 3rem;
-		align-items: start;
-	}
-
-	h2 {
-		margin: 2rem 0 0.75rem;
-		padding-bottom: 0.4rem;
-		border-bottom: 1px solid var(--rule);
-	}
-
-	article > h2:first-child {
-		margin-top: 0;
-	}
-
-	ul {
-		padding-left: 1.25rem;
-	}
-
-	li {
-		margin-bottom: 0.4rem;
-	}
-
-	article a {
-		color: var(--accent);
-		text-underline-offset: 0.2em;
-	}
-
-	.alert {
-		border-left: 4px solid var(--accent);
-		padding: 0.75rem 1rem;
-		margin: 0 0 1.5rem;
-	}
-
-	article :global(kbd) {
-		font-family: var(--font-mono);
-		font-size: 0.85em;
-		border: 1px solid var(--rule);
-		border-radius: 4px;
-		padding: 0.1em 0.4em;
-	}
-
-	@media (max-width: 960px) {
-		.columns {
-			grid-template-columns: 1fr;
-		}
-	}
-</style>

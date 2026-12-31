@@ -1,6 +1,5 @@
-name = "15"
-vendor = "OnePlus"
-image = "infiniti.png"
+name = "Phone (2)"
+vendor = "Nothing\u00AE"
 release = "2026-03"
 soc = "Qualcomm SM8850 Snapdragon 8 Elite Gen 5"
 ram = "12/16 GB LPDDR5X"
@@ -35,3 +34,6 @@ flash = "Dual LED (dual tone)"
 
 [[cameras]]
 info = "16 MP"
+
+[[cameras]]
+info = "32 MP"

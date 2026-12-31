@@ -1,6 +1,5 @@
 name = "Phone (3)"
 vendor = "Nothing\u00AE"
-image = "metroid.png"
 release = "2026-03"
 soc = "Qualcomm SM8850 Snapdragon 8 Elite Gen 5"
 ram = "12/16 GB LPDDR5X"

@@ -20,7 +20,7 @@ const vendors = Object.entries(byVendor)
 	}))
 
 const images = import.meta.glob<{ default: ImageMetadata }>(
-	'/src/assets/images/devices/*.png',
+	'/devices/*/*.png',
 	{ eager: true },
 )
 ---
@@ -36,8 +36,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 				<ul class="flex list-none flex-col gap-0.5 p-0">
 					{devices.map((d) => {
 						const picture =
-							images[`/src/assets/images/devices/${d.data.image}`]
-								?.default
+							images[`/devices/${d.id}/${d.id}.png`]?.default
 						return (
 							<li class="group">
 								<a
