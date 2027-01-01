@@ -49,16 +49,18 @@ const links = [
 		font-size: 1.6rem;
 		font-weight: bold;
 		text-decoration: none;
+		transition: color 150ms;
 	}
 
-	.home-icon svg {
+	.home-icon :global(svg) {
 		width: 64px;
 		height: auto;
 		flex-shrink: 0;
+		fill: currentColor;
 	}
 
-	.home-title {
-		color: white;
+	.home-icon :global(svg [fill]:not([fill='none'])) {
+		fill: currentColor;
 	}
 
 	nav ul {
