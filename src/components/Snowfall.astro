@@ -4,61 +4,58 @@
 <div class="snowfall" aria-hidden="true"></div>
 
 <style>
-    .snowfall {
-        position: fixed;
-        inset: 0;
-        z-index: 50;
-        pointer-events: none;
-        overflow: hidden;
+	.snowfall {
+		position: fixed;
+		inset: 0;
+		z-index: 50;
+		pointer-events: none;
+		overflow: hidden;
+		opacity: 0.75;
+	}
 
-        background-image:
-            radial-gradient(2px 2px at 20px 30px, white 99%, transparent),
-            radial-gradient(2px 2px at 100px 80px, white 99%, transparent),
-            radial-gradient(3px 3px at 160px 140px, white 99%, transparent),
-            radial-gradient(2px 2px at 60px 170px, white 99%, transparent);
+	.snowfall::before,
+	.snowfall::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
 
-        background-size: 200px 200px;
-        animation: snowfall 12s linear infinite;
-        opacity: 0.55;
-    }
+	.snowfall::before {
+		background-image:
+			radial-gradient(1.5px 1.5px at 23px 41px, white 99%, transparent),
+			radial-gradient(1px 1px at 187px 133px, white 99%, transparent),
+			radial-gradient(2px 2px at 301px 267px, white 99%, transparent),
+			radial-gradient(1px 1px at 97px 309px, white 99%, transparent);
+		background-size: 367px 367px;
+		animation: fall-near 22s linear infinite;
+	}
 
-    .snowfall::before,
-    .snowfall::after {
-        content: "";
-        position: absolute;
-        inset: -200px 0 0;
+	.snowfall::after {
+		background-image:
+			radial-gradient(1px 1px at 61px 17px, white 99%, transparent),
+			radial-gradient(1.5px 1.5px at 229px 181px, white 99%, transparent),
+			radial-gradient(1px 1px at 143px 227px, white 99%, transparent);
+		background-size: 263px 263px;
+		opacity: 0.6;
+		animation: fall-far 30s linear infinite;
+	}
 
-        background-image:
-            radial-gradient(2px 2px at 40px 60px, white 99%, transparent),
-            radial-gradient(3px 3px at 130px 110px, white 99%, transparent),
-            radial-gradient(1px 1px at 180px 40px, white 99%, transparent);
+	/* each layer moves exactly one tile, so the loop has no jump */
+	@keyframes fall-near {
+		to {
+			background-position: 0 367px;
+		}
+	}
+	@keyframes fall-far {
+		to {
+			background-position: 0 263px;
+		}
+	}
 
-        background-size: 250px 250px;
-        animation: snowfall 18s linear infinite;
-    }
-
-    .snowfall::after {
-        background-size: 300px 300px;
-        animation-duration: 25s;
-        opacity: 0.4;
-        transform: translateX(40px);
-    }
-
-    @keyframes snowfall {
-        from {
-            background-position: 0 0;
-        }
-
-        to {
-            background-position: 40px 600px;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .snowfall,
-        .snowfall::before,
-        .snowfall::after {
-            animation: none;
-        }
-    }
+	@media (prefers-reduced-motion: reduce) {
+		.snowfall::before,
+		.snowfall::after {
+			animation: none;
+		}
+	}
 </style>
