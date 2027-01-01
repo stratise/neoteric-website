@@ -1,0 +1,38 @@
+name = "13R"
+vendor = "OnePlus"
+release = "2025-01"
+soc = "Qualcomm\u00AE SM8650 Snapdragon 8 Gen 3"
+ram = "12/16 GB LPDDR5X"
+cpu = "Kryo"
+cpu_cores = "8"
+cpu_freq = "1 x 3.3 GHz + 3 x 3.2 GHz + 2 x 3.0 GHz + 2 x 2.3 GHz"
+architecture = "arm64"
+gpu = "Qualcomm Adreno 750"
+network = ["2G GSM", "3G UMTS", "4G LTE", "5G NR"]
+storage = "256/512 GB UFS 4.0"
+screen = { size = 6.78, resolution = "1264x2780", refresh_rate = "1-120", technology = "LTPO AMOLED" }
+bluetooth = { spec = "5.4", profiles = ["A2DP + aptX HD"] }
+wifi = "802.11 a/b/g/n/ac/ax/be"
+peripherals = ["A-GPS", "Accelerometer", "Compass", "Dual SIM", "Dual-frequency GNSS", "Fingerprint reader", "BeiDou", "Galileo", "GLONASS", "GPS", "SBAS", "QZSS", "Gyroscope", "Hall effect sensor", "IR blaster", "Light sensor", "NFC", "Proximity sensor", "USB OTG"]
+dimensions = { height = 161.7, width = 75.8, depth = 8.0 }
+battery = { capacity = 6000, removable = false, tech = "Si/C Li-Ion" }
+maintainers = ["ronardnx"]
+current_branch = "cnb"
+versions = ["5.0"]
+kernel = { version = "6.1" }
+models = ["CPH2691, CPH2647, CPH2645"]
+
+[[cameras]]
+info = "50 MP (wide)"
+flash = "Dual LED (dual tone)"
+
+[[cameras]]
+info = "50 MP (telephoto)"
+flash = "Dual LED (dual tone)"
+
+[[cameras]]
+info = "8 MP (ultrawide)"
+flash = "Dual LED (dual tone)"
+
+[[cameras]]
+info = "16 MP"
