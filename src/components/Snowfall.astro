@@ -1,0 +1,64 @@
+---
+---
+
+<div class="snowfall" aria-hidden="true"></div>
+
+<style>
+    .snowfall {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        pointer-events: none;
+        overflow: hidden;
+
+        background-image:
+            radial-gradient(2px 2px at 20px 30px, white 99%, transparent),
+            radial-gradient(2px 2px at 100px 80px, white 99%, transparent),
+            radial-gradient(3px 3px at 160px 140px, white 99%, transparent),
+            radial-gradient(2px 2px at 60px 170px, white 99%, transparent);
+
+        background-size: 200px 200px;
+        animation: snowfall 12s linear infinite;
+        opacity: 0.55;
+    }
+
+    .snowfall::before,
+    .snowfall::after {
+        content: "";
+        position: absolute;
+        inset: -200px 0 0;
+
+        background-image:
+            radial-gradient(2px 2px at 40px 60px, white 99%, transparent),
+            radial-gradient(3px 3px at 130px 110px, white 99%, transparent),
+            radial-gradient(1px 1px at 180px 40px, white 99%, transparent);
+
+        background-size: 250px 250px;
+        animation: snowfall 18s linear infinite;
+    }
+
+    .snowfall::after {
+        background-size: 300px 300px;
+        animation-duration: 25s;
+        opacity: 0.4;
+        transform: translateX(40px);
+    }
+
+    @keyframes snowfall {
+        from {
+            background-position: 0 0;
+        }
+
+        to {
+            background-position: 40px 600px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .snowfall,
+        .snowfall::before,
+        .snowfall::after {
+            animation: none;
+        }
+    }
+</style>
