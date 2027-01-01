@@ -2,6 +2,7 @@
 import '../styles/styles.css'
 import Footer from '../components/Footer.astro'
 import TopBar from '../components/TopBar.astro'
+import Snowfall from '../components/Snowfall.astro'
 
 interface Props {
 	title: string
@@ -21,6 +22,7 @@ const { title, description } = Astro.props
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 	</head>
 	<body>
+	    <Snowfall />
 		<TopBar />
 		<main>
 			<slot />
