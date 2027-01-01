@@ -1,17 +1,30 @@
 ---
+import GitHubIcon from './GitHubIcon.astro'
+import MailIcon from './MailIcon.astro'
+import TelegramIcon from './TelegramIcon.astro'
 ---
 
-<footer class="border-t border-white/20 mx-10">
-	<div>
-		<p>&copy 2027 Neoteric OS</p>
-	</div>
-</footer>
+<footer class="mx-10 mt-20 flex items-center border-t border-white/20 px-20 py-8">
+	<p>&copy 2027 Neoteric OS</p>
 
-<style>
-	footer {
-		margin-top: 5rem;
-		margin-left: 2.5rem;
-		text-align: left;
-		padding: 2rem 5rem;
-	}
-</style>
+	<!-- WIP -->
+	<address class="ml-auto flex items-center gap-6 not-italic">
+		<a
+			href="https://github.com/Neoteric-OS"
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			<GitHubIcon class="h-6 w-6 text-text" />
+		</a>
+		<a
+			href="https://t.me/neotericfam"
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			<TelegramIcon class="h-6 w-6 text-text" />
+		</a>
+		<a href="mailto:something@neoteric.something">
+			<MailIcon class="h-6 w-6 text-text" />
+		</a>
+	</address>
+</footer>
