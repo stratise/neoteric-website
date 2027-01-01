@@ -114,9 +114,9 @@ const sections = [
 			Devices
 		</a>
 		<h1 class="mt-4 mb-8 text-5xl font-semibold">{title}</h1>
-		<div class="grid items-start gap-3 bg-white/5 p-3 lg:grid-cols-[minmax(0,1fr)_17rem] rounded-t-3xl rounded-b-3xl">
-			<aside class="bg-white/5 p-3 lg:col-start-2 lg:row-start-1 rounded-t-3xl rounded-b-3xl">
-				<p class="mb-3 border-b border-white/60 pb-2 text-center font-bold">
+		<div class="card grid items-start gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_17rem]">
+			<aside class="card-inset p-3 lg:col-start-2 lg:row-start-1">
+				<p class="mb-3 border-b border-border pb-2 text-center font-bold">
 					{title}
 				</p>
 				{picture && (
@@ -129,16 +129,13 @@ const sections = [
 				)}
 				<dl class="m-0 text-sm">
 					{facts.map(([label, value]) => (
-						<div class="grid grid-cols-2 gap-3 border-t border-white/40 py-2">
+						<div class="grid grid-cols-2 gap-3 border-t border-border py-2">
 							<dt class="font-bold">{label}</dt>
 							<dd class="m-0 wrap-break-word">{value}</dd>
 						</div>
 					))}
 				</dl>
-				<a
-					href={`/downloads/${device.id}`}
-					class="mt-2 block border border-white bg-white py-2 text-center font-semibold text-black! rounded-t-3xl rounded-b-3xl"
-				>
+				<a href={`/downloads/${device.id}`} class="btn-primary mt-2">
 					Download
 				</a>
 			</aside>

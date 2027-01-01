@@ -3,7 +3,11 @@
 :root {
 	color-scheme: dark;
 
-	/* Most likely has to be changed to match neoteric's color scheme */
+	--background: oklch(0.1591 0 0);
+	--surface: oklch(0.195 0 0);
+	--surface-raised: oklch(0.235 0 0);
+	--border: oklch(0.32 0 0);
+
 	--accent: oklch(0.9612 0 0);
 	--accent-hover: oklch(0.5266 0.2057 22.18);
 
@@ -12,6 +16,11 @@
 }
 
 @theme {
+	--color-background: var(--background);
+	--color-surface: var(--surface);
+	--color-surface-raised: var(--surface-raised);
+	--color-border: var(--border);
+
 	--color-accent: var(--accent);
 	--color-accent-hover: var(--accent-hover);
 }
@@ -20,26 +29,51 @@
 	--font-display: var(--font-bricksans);
 }
 
-html,
-body {
-	min-height: 100%;
+@layer components {
+	.card {
+		@apply border-border bg-surface rounded-3xl border;
+	}
+
+	.card-inset {
+		@apply border-border bg-surface-raised rounded-2xl border;
+	}
+
+	.card-item {
+		@apply bg-surface hover:border-border hover:bg-surface-raised border border-transparent transition-colors group-first:rounded-t-3xl group-last:rounded-b-3xl;
+	}
+
+	.btn-primary {
+		@apply bg-accent text-background hover:bg-accent-hover hover:text-accent block rounded-3xl px-4 py-2 text-center font-semibold transition-colors;
+	}
+
+	.btn-secondary {
+		@apply border-border hover:bg-surface-raised block rounded-3xl border px-4 py-2 text-center font-semibold transition-colors;
+	}
 }
 
-body {
-	min-height: 100vh;
-	display: flex;
-	flex-direction: column;
-}
+@layer base {
+	html,
+	body {
+		min-height: 100%;
+		background-color: var(--background);
+	}
 
-main {
-	flex: 1;
-}
+	body {
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+	}
 
-a {
-	color: var(--accent);
-}
+	main {
+		flex: 1;
+	}
 
-a:hover,
-a:focus-visible {
-	color: var(--accent-hover);
+	a {
+		color: var(--accent);
+	}
+
+	a:hover,
+	a:focus-visible {
+		color: var(--accent-hover);
+	}
 }
