@@ -4,8 +4,8 @@
 	color-scheme: dark;
 
 	/* Most likely has to be changed to match neoteric's color scheme */
-	--accent: oklch(0.8966 0.046 260.67);
-	--accent-hover: oklch(0.8966 0.046 260.67);
+	--accent: oklch(0.9612 0 0);
+	--accent-hover: oklch(0.5266 0.2057 22.18);
 
 	/* Remove */
 	--gray: #9a9aa5;
