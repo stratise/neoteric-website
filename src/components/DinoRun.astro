@@ -1,0 +1,261 @@
+---
+---
+
+<canvas
+	id="dino-run"
+	aria-hidden="true"
+	style="display:block;width:100%;max-width:1100px;height:150px;margin:0 auto"
+></canvas>
+
+<script>
+	const canvas = document.querySelector<HTMLCanvasElement>('#dino-run')!
+	const ctx = canvas.getContext('2d')!
+	const color = getComputedStyle(canvas).color
+	const GROUND = 130,
+		SIZE = 56,
+		SPEED = 260,
+		AIR = 0.6,
+		JUMP = 70
+
+	// '#' = filled pixel
+	// tall single cactus, and a smaller one that appears in pairs
+	const big = [
+		'.....###.....',
+		'....#####....',
+		'....#####....',
+		'....#####.##.',
+		'....#####.##.',
+		'.##.#####.##.',
+		'.##.#####.##.',
+		'.##.#####.##.',
+		'.##.#####.##.',
+		'.##.#####.##.',
+		'.##.########.',
+		'.##.#######..',
+		'.########....',
+		'..#######....',
+		'....#####....',
+		'....#####....',
+		'....#####....',
+		'....#####....',
+		'....#####....',
+		'....#####....',
+	]
+	const small = [
+		'...###...',
+		'...###...',
+		'...###...',
+		'...###.#.',
+		'.#.###.#.',
+		'.#.###.#.',
+		'.#.###.#.',
+		'.#.#####.',
+		'.#.####..',
+		'.#####...',
+		'..####...',
+		'...###...',
+		'...###...',
+		'...###...',
+		'...###...',
+		'...###...',
+		'...###...',
+	]
+	const cloud = [
+		'.....####.....',
+		'...##....##...',
+		'.##........###',
+		'##############',
+	]
+
+	function sprite(rows: string[], x: number, y: number, px: number) {
+		rows.forEach((row, r) =>
+			[...row].forEach((c, i) => {
+				if (c === '#')
+					ctx.fillRect(
+						Math.round(x + i * px),
+						Math.round(y + r * px),
+						px,
+						px,
+					)
+			}),
+		)
+	}
+
+	// [start, width, height] of each bump, repeating every 900px; negative height is a dip
+	const bumps = [
+		[90, 34, 6],
+		[310, 18, -3],
+		[520, 56, 4],
+		[760, 24, 5],
+	]
+	function ground(worldX: number) {
+		const x = ((worldX % 900) + 900) % 900
+		const bump = bumps.find(([start, w]) => x >= start && x < start + w)
+		if (!bump) return GROUND - 4
+		const [start, w, h] = bump
+		const rise = Math.sin((Math.PI * (x - start)) / w) * h
+		return GROUND - 4 - Math.round(rise / 2) * 2
+	}
+
+	// tint the logo to the text colour and trim its empty margins
+	function prepare(img: HTMLImageElement) {
+		const c = document.createElement('canvas')
+		c.width = c.height = 256
+		const g = c.getContext('2d')!
+		g.drawImage(img, 0, 0, 256, 256)
+		g.globalCompositeOperation = 'source-in'
+		g.fillStyle = color
+		g.fillRect(0, 0, 256, 256)
+		const data = g.getImageData(0, 0, 256, 256).data
+		let x0 = 256,
+			y0 = 256,
+			x1 = 0,
+			y1 = 0
+		for (let y = 0; y < 256; y++)
+			for (let x = 0; x < 256; x++) {
+				if (data[(y * 256 + x) * 4 + 3] > 20) {
+					x0 = Math.min(x0, x)
+					y0 = Math.min(y0, y)
+					x1 = Math.max(x1, x)
+					y1 = Math.max(y1, y)
+				}
+			}
+		return { c, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }
+	}
+
+	const img = new Image()
+	img.src = '/favicon.svg'
+	img.onload = () => {
+		const logo = prepare(img)
+		const width = (SIZE * logo.w) / logo.h
+		const dinoX = 40
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+		let obstacles = [{ x: 500, n: 1 }]
+		let clouds = [
+			{ x: 200, y: 20 },
+			{ x: 650, y: 40 },
+		]
+		let jump = -1,
+			score = 0,
+			travelled = 0,
+			last = performance.now()
+
+		// legs are the bottom quarter, split so each half can lift in turn
+		function drawDino(lift: number, step: number) {
+			const top = 0.76,
+				split = 0.43
+			const y = GROUND - SIZE - lift
+			ctx.drawImage(
+				logo.c,
+				logo.x,
+				logo.y,
+				logo.w,
+				logo.h * top,
+				dinoX,
+				y,
+				width,
+				SIZE * top,
+			)
+			const legs = [
+				[0, split],
+				[split, 1],
+			]
+			legs.forEach(([from, to], i) => {
+				const up = step === i ? 5 : 0
+				ctx.drawImage(
+					logo.c,
+					logo.x + logo.w * from,
+					logo.y + logo.h * top,
+					logo.w * (to - from),
+					logo.h * (1 - top),
+					dinoX + width * from,
+					y + SIZE * top - up,
+					width * (to - from),
+					SIZE * (1 - top),
+				)
+			})
+		}
+
+		function frame(now: number) {
+			const dt = still ? 0 : Math.min((now - last) / 1000, 0.05)
+			last = now
+			const W = canvas.clientWidth
+			const ratio = devicePixelRatio || 1
+			if (canvas.width !== Math.round(W * ratio)) {
+				canvas.width = Math.round(W * ratio)
+				canvas.height = 150 * ratio
+			}
+			ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+			ctx.clearRect(0, 0, W, 150)
+			ctx.fillStyle = color
+			travelled += SPEED * dt
+			score += 10 * dt
+
+			ctx.globalAlpha = 0.35
+			clouds.forEach((c) => {
+				c.x -= 30 * dt
+				if (c.x < -60) c.x = W + Math.random() * 200
+				sprite(cloud, c.x, c.y, 3)
+			})
+			ctx.globalAlpha = 1
+
+			// bumpy horizon: drawn in 2px steps so the edges stay pixelated
+			let previous = ground(travelled)
+			for (let x = 0; x < W; x += 2) {
+				const y = ground(x + travelled)
+				ctx.fillRect(
+					x,
+					Math.min(previous, y),
+					2,
+					Math.abs(y - previous) + 1.5,
+				)
+				previous = y
+			}
+
+			// scattered grit below the road
+			for (let i = 0; i < W / 23 + 1; i++) {
+				const x =
+					(((i * 23 + ((i * 17) % 13) - travelled) % (W + 23)) +
+						W +
+						23) %
+					(W + 23)
+				ctx.fillRect(x, GROUND + ((i * 7) % 11), 1 + ((i * 5) % 4), 1)
+			}
+
+			obstacles.forEach((o) => {
+				o.x -= SPEED * dt
+				const shape = o.n === 1 ? big : small
+				for (let i = 0; i < o.n; i++)
+					sprite(
+						shape,
+						o.x + i * 20,
+						GROUND + 4 - shape.length * 2,
+						2,
+					)
+				const distance =
+					o.x + (o.n === 1 ? 13 : 19) - (dinoX + width / 2)
+				if (jump < 0 && distance > 0 && distance <= (SPEED * AIR) / 2)
+					jump = 0
+			})
+			obstacles = obstacles.filter((o) => o.x > -60)
+			const newest = obstacles[obstacles.length - 1]
+			if (!newest || newest.x < W - 220) {
+				obstacles.push({
+					x: W + Math.random() * 300,
+					n: Math.random() < 0.3 ? 2 : 1,
+				})
+			}
+
+			let lift = 0
+			if (jump >= 0) {
+				jump += dt / AIR
+				if (jump >= 1) jump = -1
+				else lift = 4 * JUMP * jump * (1 - jump)
+			}
+			drawDino(lift, lift || still ? -1 : Math.floor(travelled / 30) % 2)
+
+			if (!still) requestAnimationFrame(frame)
+		}
+		requestAnimationFrame(frame)
+	}
+</script>
