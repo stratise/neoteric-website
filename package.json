@@ -12,6 +12,9 @@
 		"astro": "astro"
 	},
 	"dependencies": {
+		"@fontsource-variable/inter": "^6.0.3",
+		"@fontsource-variable/jetbrains-mono": "^6.0.3",
+		"@fontsource-variable/space-grotesk": "^6.0.2",
 		"@tailwindcss/vite": "^4.3.5",
 		"astro": "^7.5.2",
 		"tailwindcss": "^4.3.5"

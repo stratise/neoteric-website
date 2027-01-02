@@ -23,10 +23,14 @@
 
 	--color-accent: var(--accent);
 	--color-accent-hover: var(--accent-hover);
+
+	--font-sans: 'Inter Variable', sans-serif;
+	--font-display: 'Space Grotesk Variable', sans-serif;
+	--font-mono: 'JetBrains Mono Variable', monospace;
 }
 
 @theme inline {
-	--font-display: var(--font-bricksans);
+	--font-pixel: var(--font-bricksans);
 }
 
 @layer components {
@@ -66,6 +70,13 @@
 
 	main {
 		flex: 1;
+	}
+
+	h1,
+	h2,
+	h3,
+	nav {
+		font-family: var(--font-display);
 	}
 
 	a {
